@@ -124,6 +124,9 @@ protected:
         //- Switch for prescribed 6DoF motion
         bool sixDoFActive_;
 
+        //- Independent platform motion update time
+        scalar lastPlatformMotionTime_;
+
         // Modified by Ahmad 18 August 2026
         //- Directional activation switches
         bool surgeActive_;
