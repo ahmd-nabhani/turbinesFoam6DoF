@@ -525,7 +525,7 @@ void Foam::fv::actuatorLineSource::updatePrescribed6DoF()
 
     scalar t = mesh_.time().value();
 
-    if (t != lastMotionTime_)
+    if (t != lastPlatformMotionTime_)
     {
         scalar pi = Foam::constant::mathematical::pi;
 
@@ -555,7 +555,7 @@ void Foam::fv::actuatorLineSource::updatePrescribed6DoF()
         }
 
         lastDisplacement_ = currentDisplacement_;
-        lastMotionTime_   = t;
+        lastPlatformMotionTime_ = t;
     }
 }
 
@@ -595,6 +595,7 @@ Foam::fv::actuatorLineSource::actuatorLineSource
     endEffectsActive_(false),
     // Modified by Ahmad 18 August 2026
     sixDoFActive_(false),
+    lastPlatformMotionTime_(-GREAT),
     surgeActive_(false),
     swayActive_(false),
     heaveActive_(false),
