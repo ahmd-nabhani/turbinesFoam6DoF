@@ -542,17 +542,16 @@ void Foam::fv::actuatorLineSource::updatePrescribed6DoF()
         scalar vz = heaveActive_ ? 2.0 * pi * heaveFreq_ * heaveAmp_ * cos(2.0 * pi * heaveFreq_ * t + heavePhase_) : 0.0;
 
         vector newMotionVel(vx, vy, vz);
-        vector deltaVel = newMotionVel - currentVelocity_;
         currentVelocity_ = newMotionVel;
 
         // Compute incremental displacement relative to previous step
         vector deltaX = currentDisplacement_ - lastDisplacement_;
 
-        // Physically translate element positions and add delta velocity without accumulating
+        // Translate elements and assign absolute platform velocity independently
         forAll(elements_, i)
         {
             elements_[i].translate(deltaX);
-            elements_[i].setVelocity(elements_[i].velocity() + deltaVel);
+            elements_[i].setPlatformVelocity(currentVelocity_);
         }
 
         lastDisplacement_ = currentDisplacement_;
