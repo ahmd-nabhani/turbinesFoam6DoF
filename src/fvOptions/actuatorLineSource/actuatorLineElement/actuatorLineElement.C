@@ -291,8 +291,8 @@ void Foam::fv::actuatorLineElement::correctFlowCurvature
     else if (flowCurvatureModelName_ == "MandalBurton")
     {
         // Calculate relative velocity at leading and trailing edge
-        vector relativeVelocityLE = inflowVelocity_ - velocityLE_;
-        vector relativeVelocityTE = inflowVelocity_ - velocityTE_;
+        vector relativeVelocityLE = inflowVelocity_ - (velocityLE_ + platformVelocity_);
+        vector relativeVelocityTE = inflowVelocity_ - (velocityTE_ + platformVelocity_);
 
         // Calculate angle of attack at leading and trailing edge
         scalar alphaLE = asin((planformNormal_ & relativeVelocityLE)
@@ -520,6 +520,7 @@ Foam::fv::actuatorLineElement::actuatorLineElement
     meshBoundBox_(mesh_.points(), false),
     planformNormal_(vector::zero),
     velocity_(vector::zero),
+    platformVelocity_(vector::zero),
     forceVector_(vector::zero),
     relativeVelocity_(vector::zero),
     relativeVelocityGeom_(vector::zero),
@@ -717,8 +718,8 @@ void Foam::fv::actuatorLineElement::calculateForce
     inflowVelocity_ -= spanwiseVelocity;
 
     // Modified by Ahmad 18 August 2026
-    // Subtracts total element velocity_ (rotational + prescribed 6DoF velocity)
-    relativeVelocity_ = inflowVelocity_ - velocity_;
+    // Subtract independent rotor and platform velocity contributions
+    relativeVelocity_ = inflowVelocity_ - (velocity_ + platformVelocity_);
     Re_ = mag(relativeVelocity_)*chordLength_/nu_;
 
     // Calculate angle of attack (radians)
@@ -727,7 +728,7 @@ void Foam::fv::actuatorLineElement::calculateForce
         / (mag(planformNormal_) * mag(relativeVelocity_));
     scalar angleOfAttackRad = asin(sign(arg)*min(Foam::scalar(1.0), mag(arg)));
     scalar angleOfAttackUncorrected = radToDeg(angleOfAttackRad);
-    relativeVelocityGeom_ = freeStreamVelocity_ - velocity_;
+    relativeVelocityGeom_ = freeStreamVelocity_ - (velocity_ + platformVelocity_);
     scalar argGeom =
         (planformNormal_ & relativeVelocityGeom_)
         / (mag(planformNormal_) * mag(relativeVelocityGeom_));
@@ -922,6 +923,12 @@ void Foam::fv::actuatorLineElement::setVelocity(vector velocity)
     // Modified by Ahmad 18 August 2026
     // Updates total element structural velocity (rotational + 6DoF velocity)
     velocity_ = velocity;
+}
+
+
+void Foam::fv::actuatorLineElement::setPlatformVelocity(const vector& velocity)
+{
+    platformVelocity_ = velocity;
 }
 
 
