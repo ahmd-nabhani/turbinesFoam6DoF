@@ -668,14 +668,16 @@ void Foam::fv::axialFlowTurbineALSource::rotate(scalar radians)
 
     forAll(blades_, i)
     {
-        blades_[i].rotate(origin_, axis_, radians);
-        blades_[i].setSpeed(origin_, axis_, omega_);
+        const vector movingOrigin = origin_ + blades_[i].currentDisplacement();
+        blades_[i].rotate(movingOrigin, axis_, radians);
+        blades_[i].setSpeed(movingOrigin, axis_, omega_);
     }
 
     if (hasHub_)
     {
-        hub_->rotate(origin_, axis_, radians);
-        hub_->setSpeed(origin_, axis_, omega_);
+        const vector movingOrigin = origin_ + hub_->currentDisplacement();
+        hub_->rotate(movingOrigin, axis_, radians);
+        hub_->setSpeed(movingOrigin, axis_, omega_);
     }
 }
 
@@ -771,7 +773,7 @@ void Foam::fv::axialFlowTurbineALSource::addSup
         blades_[i].addSup(eqn, fieldI);
         forceField_ += blades_[i].forceField();
         force_ += blades_[i].force();
-        bladeMoments_[i] = blades_[i].moment(origin_);
+        bladeMoments_[i] = blades_[i].moment(origin_ + blades_[i].currentDisplacement());
         moment += bladeMoments_[i];
     }
 
@@ -781,7 +783,7 @@ void Foam::fv::axialFlowTurbineALSource::addSup
         hub_->addSup(eqn, fieldI);
         forceField_ += hub_->forceField();
         force_ += hub_->force();
-        moment += hub_->moment(origin_);
+        moment += hub_->moment(origin_ + hub_->currentDisplacement());
     }
 
     if (hasTower_)
@@ -873,7 +875,7 @@ void Foam::fv::axialFlowTurbineALSource::addSup
         blades_[i].addSup(rho, eqn, fieldI);
         forceField_ += blades_[i].forceField();
         force_ += blades_[i].force();
-        bladeMoments_[i] = blades_[i].moment(origin_);
+        bladeMoments_[i] = blades_[i].moment(origin_ + blades_[i].currentDisplacement());
         moment += bladeMoments_[i];
     }
 
@@ -883,7 +885,7 @@ void Foam::fv::axialFlowTurbineALSource::addSup
         hub_->addSup(rho, eqn, fieldI);
         forceField_ += hub_->forceField();
         force_ += hub_->force();
-        moment += hub_->moment(origin_);
+        moment += hub_->moment(origin_ + hub_->currentDisplacement());
     }
 
     if (hasTower_)
