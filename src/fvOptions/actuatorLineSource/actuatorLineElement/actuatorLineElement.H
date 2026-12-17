@@ -104,6 +104,9 @@ protected:
         //- Velocity of the element
         vector velocity_;
 
+        //- Prescribed platform translational velocity in global coordinates
+        vector platformVelocity_;
+
         //- Free stream velocity
         vector freeStreamVelocity_;
 
@@ -370,6 +373,9 @@ public:
 
             //- Set velocity of element
             void setVelocity(vector velocity);
+
+            //- Set absolute platform translational velocity
+            void setPlatformVelocity(const vector& velocity);
 
             //- Set element speed (velocity magnitude)
             void setSpeed(scalar speed);
